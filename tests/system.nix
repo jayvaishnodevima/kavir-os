@@ -18,7 +18,7 @@ pkgs.testers.runNixOSTest {
     machine.succeed("echo personal-data > /var/lib/kavir-recovery-probe")
     original = machine.succeed("readlink -f /run/current-system").strip()
     machine.succeed("nix-env --profile /nix/var/nix/profiles/system --set " + original)
-    updated = original + "/specialisation/updated"
+    updated = machine.succeed("readlink -f " + original + "/specialisation/updated").strip()
     machine.succeed("nix-env --profile /nix/var/nix/profiles/system --set " + updated)
     machine.succeed(updated + "/bin/switch-to-configuration test")
     machine.succeed("grep -q updated /etc/kavir-version")
