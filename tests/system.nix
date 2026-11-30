@@ -3,6 +3,7 @@ pkgs.testers.runNixOSTest {
   name = "kavir-system";
   nodes.machine = { lib, ... }: {
     imports = [ ../nix/kavir.nix ];
+    networking.hostName = "machine";
     kavir.desktop.enable = false;
     kavir.ai.enable = false;
     specialisation.updated.configuration.environment.etc."kavir-version".text = "updated";
