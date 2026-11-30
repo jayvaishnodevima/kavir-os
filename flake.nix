@@ -7,10 +7,12 @@
       modules = [
         (nixpkgs + "/nixos/modules/installer/cd-dvd/installation-cd-minimal.nix")
         ./nix/kavir.nix
-        {
+        ({ lib, ... }: {
+          services.openssh.enable = lib.mkForce false;
+          security.sudo.wheelNeedsPassword = lib.mkForce false;
           isoImage.isoName = "kavir-os-x86_64.iso";
           services.displayManager.autoLogin = { enable = true; user = "nixos"; };
-        }
+        })
       ];
     };
   };
