@@ -8,7 +8,7 @@ in pkgs.testers.runNixOSTest (upstream // {
     networking.hostName = "machine";
     kavir.ai.enable = false;
   };
-  testScript = args: (upstream.testScript args) + ''
+  testScript = { nodes, ... }@args: (upstream.testScript args) + ''
     with subtest("Kavir keyboard interaction"):
         machine.succeed("kavir status")
         machine.succeed("test -f /run/current-system/sw/share/applications/kavir-assistant.desktop")
@@ -21,6 +21,7 @@ in pkgs.testers.runNixOSTest (upstream // {
     with subtest("Screen reader startup smoke check"):
         machine.succeed("orca --version")
         machine.succeed("su - alice -c 'DISPLAY=:0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus orca --replace > /tmp/orca-test.log 2>&1 &'")
+        machine.sleep(3)
         machine.wait_until_succeeds("pgrep -u alice -f orca")
   '';
 })
