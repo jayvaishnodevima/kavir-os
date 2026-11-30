@@ -44,7 +44,7 @@ Choose another downloaded model with `--model NAME` before `ask`. Model download
 
 ## Build the live ISO
 
-Use an x86_64 Linux builder with Nix and flakes enabled. The checked-in configuration is unvalidated until this build and a VM boot pass:
+Use an x86_64 Linux builder with Nix and flakes enabled to rebuild the tested configuration:
 
 ```sh
 nix flake lock
@@ -55,7 +55,7 @@ nix build .#nixosConfigurations.kavir-live.config.system.build.isoImage
 
 ## Development validation
 
-The Development ISO workflow builds the actual image, boots it with QEMU, and separately runs a recovery VM test. Results are tracked in [the validation ledger](docs/VALIDATION.md). The live image includes a [prepared-volume UEFI installer](docs/INSTALLATION.md); its implementation is experimental and not yet installation-tested. Orca and speech synthesis packages are included for accessibility testing.
+The Development ISO workflow builds the actual image, boots it with QEMU, and separately runs a recovery VM test. Results are tracked in [the validation ledger](docs/VALIDATION.md). The live image includes a [prepared-volume UEFI installer](docs/INSTALLATION.md); its prepared-volume UEFI path passes installation, installed boot and login in QEMU/KVM. Physical installations remain experimental. Orca and speech synthesis packages are included for accessibility testing.
 
 ## Developing a complete OS
 
