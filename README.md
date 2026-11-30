@@ -45,6 +45,10 @@ nix build .#nixosConfigurations.kavir-live.config.system.build.isoImage
 
 `flake.lock` pins the Nixpkgs revision and content hash resolved by Linux CI. Review and commit lock updates deliberately. The ISO is under `result/iso/`. Test in a disposable VM first. This is a live environment, not an automatic disk installer. Its upstream live-session login is unsuitable as an installed system's authentication configuration.
 
+## Development validation
+
+The Development ISO workflow builds the actual image, boots it with QEMU, and separately runs a recovery VM test. Results are tracked in [the validation ledger](docs/VALIDATION.md). The live image includes a [prepared-volume UEFI installer](docs/INSTALLATION.md); its implementation is experimental and not yet installation-tested. Orca and speech synthesis packages are included for accessibility testing.
+
 ## Developing a complete OS
 
 Read the [macOS/Linux comparison](docs/COMPARISON.md), [end-to-end release gates](docs/RELEASE-GATES.md), and [operations guide](docs/OPERATIONS.md). Kavir does not yet meet those release gates. `nix/installed-example.nix` is deliberately blocked until adapted to a specific machine; it is not an installer.

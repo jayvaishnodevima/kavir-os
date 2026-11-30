@@ -6,6 +6,13 @@ let
     runtimeInputs = [ pkgs.python3 ];
     text = ''exec python3 ${../src/kavir.py} "$@"'';
   };
+  installer = pkgs.writeShellApplication {
+    name = "kavir-install";
+    runtimeInputs = [ pkgs.coreutils pkgs.util-linux pkgs.mkpasswd pkgs.nixos-install-tools ];
+    text = builtins.replaceStrings [ "@module@" "@assistant@" "@installer@" ]
+      [ "${./kavir.nix}" "${../src/kavir.py}" "${../installer/install.sh}" ]
+      (builtins.readFile ../installer/install.sh);
+  };
   launcher = pkgs.makeDesktopItem {
     name = "kavir-assistant";
     desktopName = "Kavir Assistant";
@@ -18,6 +25,7 @@ let
 in {
   options.kavir = {
     ai.enable = lib.mkEnableOption "local AI through Ollama";
+    installer.enable = lib.mkEnableOption "the prepared-volume installer (live medium only)";
     desktop.enable = lib.mkOption { type = lib.types.bool; default = true; };
     extraPackages = lib.mkOption { type = lib.types.listOf lib.types.package; default = []; };
   };
@@ -33,7 +41,8 @@ in {
       port = 11434;
     };
     kavir.ai.enable = lib.mkDefault true;
-    environment.systemPackages = [ assistant launcher pkgs.git pkgs.nano ] ++ cfg.extraPackages;
+    environment.systemPackages = [ assistant launcher pkgs.git pkgs.nano ] ++ cfg.extraPackages ++ lib.optionals cfg.installer.enable [ installer ]
+      ++ lib.optionals cfg.desktop.enable [ pkgs.orca pkgs.espeak-ng ];
     networking.firewall.enable = true;
     services.openssh.enable = lib.mkDefault false;
     security.sudo.wheelNeedsPassword = lib.mkDefault true;

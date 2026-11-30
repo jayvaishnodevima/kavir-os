@@ -1,7 +1,10 @@
 {
   description = "Kavir OS — customizable Linux with local AI";
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-  outputs = { self, nixpkgs }: {
+  outputs = { self, nixpkgs }: let
+    pkgs = import nixpkgs { system = "x86_64-linux"; };
+  in {
+    checks.x86_64-linux.system = import ./tests/system.nix { inherit pkgs; };
     nixosConfigurations.kavir-live = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       modules = [
@@ -10,6 +13,14 @@
         ({ lib, ... }: {
           services.openssh.enable = lib.mkForce false;
           security.sudo.wheelNeedsPassword = lib.mkForce false;
+          kavir.installer.enable = true;
+          boot.kernelParams = [ "console=ttyS0,115200" ];
+          systemd.services.kavir-boot-evidence = {
+            wantedBy = [ "multi-user.target" ];
+            after = [ "display-manager.service" "local-fs.target" ];
+            serviceConfig.Type = "oneshot";
+            script = "echo KAVIR_BOOT_OK > /dev/ttyS0";
+          };
           isoImage.isoName = "kavir-os-x86_64.iso";
           services.displayManager.autoLogin = { enable = true; user = "nixos"; };
         })

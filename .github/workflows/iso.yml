@@ -1,6 +1,8 @@
 name: Development ISO
 on:
   workflow_dispatch:
+  push:
+    paths: ["flake.*", "nix/**", "installer/**", "tests/system.nix", "tests/boot_iso.py", ".github/workflows/iso.yml"]
 permissions:
   contents: read
 jobs:
@@ -10,7 +12,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: cachix/install-nix-action@v31
+      - run: sudo apt-get update && sudo apt-get install -y qemu-system-x86
       - run: nix build .#nixosConfigurations.kavir-live.config.system.build.isoImage
+      - run: python3 tests/boot_iso.py result/iso/*.iso
       - run: sha256sum result/iso/*.iso > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
@@ -19,3 +23,16 @@ jobs:
             result/iso/*.iso
             SHA256SUMS
             flake.lock
+            iso-boot.log
+  recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - run: nix build -L .#checks.x86_64-linux.system
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recovery-test-evidence
+          path: result/
