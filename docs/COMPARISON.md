@@ -12,7 +12,7 @@ Kavir is a Linux distribution prototype, so this is a design comparison, not a p
 | Apps | Native Mac software ecosystem | Native Linux applications and packaging systems | Nix packages initially; no promise of Mac app compatibility |
 | Accessibility | System-wide accessibility features | Desktop-specific tools such as GNOME accessibility settings | Must test keyboard-only navigation, screen reader, contrast and scaling; no passing claim yet |
 | AI | Integration depends on platform version and hardware | User-selectable local/cloud tools | Local Ollama, explicit model choice, advisory output; accuracy and latency unmeasured |
-| Installation | Platform-specific installation and recovery | Distro-specific installers | Live ISO source and blocked installed template; no production installer |
+| Installation | Platform-specific installation and recovery | Distro-specific installers | UEFI prepared-volume installer and live image; installation CI and physical tests required |
 
 ## Sources
 

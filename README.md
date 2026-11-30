@@ -2,7 +2,15 @@
 
 A community Linux distribution project exploring a customizable desktop with local AI, machine learning inference, and natural-language interaction.
 
-**Status: experimental development system. Recovery VM tests pass; image boot and installation validation are in progress. No stable release or certified physical hardware yet.**
+**Status: experimental development ISO. BIOS/UEFI VM boot, UEFI installation, installed user login, and baseline recovery tests pass. No stable release or certified physical hardware yet.**
+
+## Download the tested development image
+
+[Download the development ISO artifact](https://github.com/jayvaishnodevima/kavir-os/actions/runs/46386954307/artifacts/15361656913) (GitHub sign-in may be required; ZIP about 2.55 GB). It contains `kavir-os-x86_64.iso`, `SHA256SUMS`, the dependency lock, and test logs. Extract it before using the ISO. This is a development build from commit `c33224e`, not a stable release. GitHub artifacts expire; this artifact's expiry is 2027-02-28.
+
+This x86_64 development image does not implement Secure Boot signing. Read the [USB test guide](docs/USB-TEST.md) before testing on a Windows PC. Do not install onto your Windows disk for a first hardware test.
+
+[Desktop keyboard, lock/unlock and screen-reader startup evidence](https://github.com/jayvaishnodevima/kavir-os/actions/runs/46386954373/artifacts/15360529390) includes screenshots from the real test VM. Human accessibility testing and physical-device results are still required.
 
 ## Included
 
@@ -11,7 +19,7 @@ A community Linux distribution project exploring a customizable desktop with loc
 - Python assistant with local chat, interactive desktop launcher, natural-language intents, system status, and local AI diagnostics.
 - Declarative customization and contribution templates.
 
-This project uses the existing Linux kernel. It does not implement a new kernel or claim compatibility with every computer. ARM, Apple Silicon, GPU acceleration, voice, a graphical assistant, installation tooling, and ML training pipelines are future work. AI inference runs through separately downloaded model weights; those weights are not included.
+This project uses the existing Linux kernel. It does not implement a new kernel or claim compatibility with every computer. ARM, Apple Silicon, GPU acceleration, voice, a graphical assistant, a graphical partitioning installer, and ML training pipelines are future work. AI inference runs through separately downloaded model weights; those weights are not included.
 
 ## Try the assistant on an existing computer
 
@@ -43,7 +51,7 @@ nix flake lock
 nix build .#nixosConfigurations.kavir-live.config.system.build.isoImage
 ```
 
-`flake.lock` pins the Nixpkgs revision and content hash resolved by Linux CI. Review and commit lock updates deliberately. The ISO is under `result/iso/`. Test in a disposable VM first. This is a live environment, not an automatic disk installer. Its upstream live-session login is unsuitable as an installed system's authentication configuration.
+`flake.lock` pins the Nixpkgs revision and content hash resolved by Linux CI. Review and commit lock updates deliberately. The ISO is under `result/iso/`. Test in a disposable VM first. This is a live environment with an explicit prepared-volume installer; it does not automatically partition disks. Its upstream live-session login is unsuitable as an installed system's authentication configuration.
 
 ## Development validation
 

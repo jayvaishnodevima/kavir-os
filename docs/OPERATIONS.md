@@ -4,9 +4,9 @@
 
 Use `kavir welcome` from the terminal or choose Kavir Assistant in the desktop application menu. `kavir doctor` checks the loopback service and selected model without sending a prompt; exit 0 means the model is listed, not that inference is proven working. `kavir --model NAME doctor` checks another model. `/quit` closes interactive mode.
 
-## Installed machines (future, not the live ISO)
+## Installed machines
 
-Start from a separate machine-specific NixOS configuration. The blocked `nix/installed-example.nix` illustrates a UEFI bootloader, retained generations, disabled remote login, password-required sudo, and a local password-hash file. It cannot be deployed unchanged. Configure disks, encrypted storage, hardware, users, and backups before any installation.
+The experimental prepared-volume installer generates a machine-specific configuration; see INSTALLATION.md. For manual setup, start from a separate machine-specific NixOS configuration. The blocked `nix/installed-example.nix` illustrates a UEFI bootloader, retained generations, disabled remote login, password-required sudo, and a local password-hash file. It cannot be deployed unchanged. Configure disks, encrypted storage, hardware, users, and backups before any installation.
 
 For a configured NixOS machine, build and inspect a change before activation:
 
@@ -20,4 +20,4 @@ sudo nixos-rebuild switch --flake /path/to/config#machine
 
 ## Build validation
 
-Pull requests run Python tests and Nix derivation evaluation. Nix evaluation does not build or boot an image. The manual Development ISO workflow builds an image and uploads an artifact; downloading it does not make it a stable release. Record VM boot results against its commit before promotion.
+Pull requests run Python tests and Nix derivation evaluation. Nix evaluation does not build or boot an image. The Development ISO workflow builds an image, tests BIOS boot and UEFI installation, and uploads artifacts; downloading it does not make it a stable release. Record VM boot results against its commit before promotion.

@@ -4,11 +4,11 @@ A test definition is not a passing test result. Record CI URLs, commits, firmwar
 
 | Gate | Implemented validation | Current evidence |
 | --- | --- | --- |
-| ISO boot | Actual ISO boot under BIOS QEMU TCG, serial boot-service marker | Pending CI |
-| System recovery | VM specialisation activation, profile rollback, data persistence, cold restart | PASS: [run 46383306252](https://github.com/jayvaishnodevima/kavir-os/actions/runs/46383306252/job/141727356747), commit 478fa87 |
-| Installer | Prepared-volume UEFI installer plus actual ISO installation/reboot test | Pending CI |
-| Accessibility | Orca/espeak packages; keyboard-based terminal interaction | Screen reader, focus order, scaling and contrast need human validation |
-| Hardware | Initial x86_64 software-emulated VM target | No physical hardware certified |
+| ISO boot | Actual ISO boot under BIOS and UEFI QEMU/KVM; display-manager boot-service marker | PASS: [run 46386954307](https://github.com/jayvaishnodevima/kavir-os/actions/runs/46386954307), commit c33224e |
+| System recovery | VM specialisation activation, profile rollback, data persistence, cold restart | PASS: [run 46386954307](https://github.com/jayvaishnodevima/kavir-os/actions/runs/46386954307/job/141739579827), commit c33224e |
+| Installer | Actual prepared-volume install to 32 GB disposable UEFI virtual disk, boot without ISO, password login, Kavir command and Orca version | PASS: [run 46386954307](https://github.com/jayvaishnodevima/kavir-os/actions/runs/46386954307), commit c33224e |
+| Desktop/accessibility smoke coverage | Xfce login, terminal, file manager, lock/unlock, Kavir keyboard input with OCR, and Orca startup for 10 seconds | PASS: [desktop run 46386954373](https://github.com/jayvaishnodevima/kavir-os/actions/runs/46386954373), commit c33224e. Spoken output, focus order, scaling and contrast still need human validation |
+| Hardware | QEMU/KVM x86_64, BIOS and OVMF UEFI, virtio disk/network | Virtual targets pass the listed scenarios; no physical hardware certified. See HARDWARE.md |
 
 ## Accessibility protocol
 
@@ -17,3 +17,5 @@ Test with keyboard only: boot, login, launch assistant, run help/status, quit, o
 ## Hardware protocol
 
 Record manufacturer/model, CPU architecture, GPU, firmware mode/version, Wi-Fi, Bluetooth, audio, display topology, storage and ISO hash. Test boot, install, reboot, lock, network reconnect, suspend/resume, battery, external displays, peripheral hotplug and recovery. Do not include serial numbers or personal data in public reports. Mark every untested feature explicitly.
+
+The recovery scenario uses a headless configuration with AI disabled. It proves activation/profile rollback and persistence of a probe file through cold restart; it does not prove automatic boot fallback, database migration reversal, encrypted-disk recovery, model-state recovery, or personal-file backup restoration. The desktop scenario is automated smoke coverage, not an accessibility certification.
