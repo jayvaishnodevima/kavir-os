@@ -35,8 +35,9 @@ print("Installer VM accelerator:", accelerator, flush=True)
 
 
 def command(child, text, timeout=120):
+    print("Guest check:", text, flush=True)
     child.sendline(text + "; printf '\\nKAVIR_RESULT:%s\\n' \"$?\"")
-    child.expect(r"\r?\nKAVIR_RESULT:([0-9]+)\r?\n", timeout=timeout)
+    child.expect(r"KAVIR_RESULT:([0-9]+)", timeout=timeout)
     if child.match.group(1) != "0":
         raise RuntimeError("Guest command failed: " + text)
 
@@ -75,7 +76,7 @@ with tempfile.TemporaryDirectory(prefix="kavir-vm-") as temporary:
         live.sendline("INSTALL KAVIR")
         live.expect("Password:")
         live.sendline(PASSWORD)
-        live.expect(r"\r?\nINSTALL_RESULT:([0-9]+)\r?\n", timeout=5400)
+        live.expect(r"INSTALL_RESULT:([0-9]+)", timeout=5400)
         if live.match.group(1) != "0":
             raise RuntimeError("Installer failed; inspect installer-vm.log")
         command(live, "test -f /mnt/etc/nixos/kavir/nix/kavir.nix && test -f /mnt/boot/loader/loader.conf")
