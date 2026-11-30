@@ -1,4 +1,4 @@
-"""Install onto a disposable QEMU disk, then boot it and verify user login.
+"""Install Kavir, test real local AI, then cold-boot offline and verify persistence.
 
 All partitioning commands execute inside the guest through its serial console.
 The password below is a public fixture used only on the disposable test disk.
@@ -99,7 +99,35 @@ with tempfile.TemporaryDirectory(prefix="kavir-vm-") as temporary:
         command(installed, "orca --version && test -f /run/current-system/sw/share/applications/kavir-assistant.desktop")
         command(installed, "test $(hostname) = kavirtest")
         command(installed, "echo persisted > ~/kavir-install-probe && grep -q persisted ~/kavir-install-probe")
-        print("PASS: UEFI live boot, actual installer, installed-system boot and user login")
+        command(installed, "for attempt in {1..30}; do systemctl is-active --quiet ollama && break; sleep 1; done; systemctl is-active --quiet ollama")
+        command(installed, "ollama pull qwen2.5:0.5b", timeout=900)
+        command(installed, "ollama list")
+        command(installed, "kavir doctor")
+        command(installed, "set -o pipefail; kavir ask 'Explain in one sentence what an operating system does.' | tee ~/kavir-ai-response.txt; test ${PIPESTATUS[0]} -eq 0 && test -s ~/kavir-ai-response.txt", timeout=180)
+        installed.sendline("sudo poweroff")
+        installed.expect(r"[Pp]assword.*:")
+        installed.sendline(PASSWORD)
+        installed.expect(pexpect.EOF, timeout=120)
+        print("PASS: installation, password login, local model download and real inference", flush=True)
     finally:
         installed.close(force=True)
+
+    offline_arguments = common.copy()
+    offline_arguments[offline_arguments.index("-nic") + 1] = "none"
+    offline = pexpect.spawn("qemu-system-x86_64", offline_arguments, encoding="utf-8",
+                            codec_errors="replace", timeout=900)
+    offline.logfile_read = evidence
+    try:
+        offline.expect("login:")
+        offline.sendline("kavirtest")
+        offline.expect("Password:")
+        offline.sendline(PASSWORD)
+        offline.expect(r"\$(?:\x1b\[[0-9;]*m)* ")
+        command(offline, "test \"$(ls /sys/class/net)\" = lo")
+        command(offline, "grep -q persisted ~/kavir-install-probe && test -s ~/kavir-ai-response.txt")
+        command(offline, "for attempt in {1..30}; do kavir doctor && break; sleep 1; done; kavir doctor")
+        command(offline, "set -o pipefail; kavir ask 'Explain Linux in one short sentence.' | tee ~/kavir-ai-offline.txt; test ${PIPESTATUS[0]} -eq 0 && test -s ~/kavir-ai-offline.txt", timeout=180)
+        print("PASS: installed cold boot without NIC, user-data persistence, model persistence and offline local AI", flush=True)
+    finally:
+        offline.close(force=True)
         log.close()
