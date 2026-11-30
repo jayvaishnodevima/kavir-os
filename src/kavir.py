@@ -36,10 +36,30 @@ def ask(prompt, model):
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     with opener.open(req, timeout=120) as response:
         data = json.load(response)
-    content = data.get("message", {}).get("content")
+    message = data.get("message") if isinstance(data, dict) else None
+    content = message.get("content") if isinstance(message, dict) else None
     if not isinstance(content, str) or not content.strip():
         raise ValueError("The local model returned no text.")
     return content
+
+
+def doctor(model):
+    report = {"system": status(), "endpoint": ENDPOINT, "model": model,
+              "ready": False}
+    request = urllib.request.Request("http://127.0.0.1:11434/api/tags")
+    try:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(request, timeout=5) as response:
+            data = json.load(response)
+        if not isinstance(data, dict) or not isinstance(data.get("models"), list):
+            raise ValueError("Invalid model inventory")
+        names = [item.get("name") for item in data["models"] if isinstance(item, dict)]
+        report["ready"] = model in names or model + ":latest" in names
+        report["message"] = ("Local AI ready" if report["ready"] else
+                             "Download the selected model using ollama pull " + model)
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as error:
+        report["message"] = "Start the local Ollama service: " + str(error)
+    return report
 
 
 def main(argv=None):
@@ -47,9 +67,27 @@ def main(argv=None):
     parser.add_argument("--model", default="qwen2.5:0.5b", help="installed Ollama model name")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("status", help="show basic system information")
+    sub.add_parser("doctor", help="check local AI service and selected model")
+    sub.add_parser("welcome", help="open the interactive assistant")
     chat = sub.add_parser("ask", help="ask the local model or use an exact built-in intent")
     chat.add_argument("prompt", nargs="+")
     args = parser.parse_args(argv)
+    if args.command == "doctor":
+        report = doctor(args.model)
+        print(json.dumps(report, indent=2))
+        return 0 if report["ready"] else 1
+    if args.command == "welcome":
+        print("Kavir assistant — local AI. Type /quit to leave. AI answers are advisory.")
+        while True:
+            try:
+                prompt = input("Kavir > ").strip()
+            except (EOFError, KeyboardInterrupt):
+                print()
+                return 0
+            if prompt == "/quit":
+                return 0
+            if prompt:
+                main(["--model", args.model, "ask", prompt])
     if args.command == "status":
         print(json.dumps(status(), indent=2))
         return 0

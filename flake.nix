@@ -5,9 +5,12 @@
     nixosConfigurations.kavir-live = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       modules = [
-        (nixpkgs + "/nixos/modules/installer/cd-dvd/installation-cd-graphical-base.nix")
+        (nixpkgs + "/nixos/modules/installer/cd-dvd/installation-cd-minimal.nix")
         ./nix/kavir.nix
-        { isoImage.isoName = "kavir-os-x86_64.iso"; }
+        {
+          isoImage.isoName = "kavir-os-x86_64.iso";
+          services.displayManager.autoLogin = { enable = true; user = "nixos"; };
+        }
       ];
     };
   };

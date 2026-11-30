@@ -12,6 +12,25 @@ kavir = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(kavir)
 
 class AssistantTests(unittest.TestCase):
+    def test_doctor_missing_model(self):
+        with patch.object(kavir.urllib.request, "build_opener") as build:
+            build.return_value.open.return_value.__enter__.return_value.read.return_value = b'{"models":[]}'
+            self.assertFalse(kavir.doctor("missing")["ready"])
+
+    def test_doctor_ready(self):
+        with patch.object(kavir.urllib.request, "build_opener") as build:
+            build.return_value.open.return_value.__enter__.return_value.read.return_value = b'{"models":[{"name":"test:latest"}]}'
+            self.assertTrue(kavir.doctor("test")["ready"])
+
+    def test_doctor_offline(self):
+        with patch.object(kavir.urllib.request, "build_opener", side_effect=OSError("offline")):
+            self.assertFalse(kavir.doctor("test")["ready"])
+
+    def test_welcome_quits_without_inference(self):
+        with patch("builtins.input", return_value="/quit"), patch.object(kavir, "ask") as ask, redirect_stdout(io.StringIO()):
+            self.assertEqual(kavir.main(["welcome"]), 0)
+            ask.assert_not_called()
+
     def test_exact_intents_do_not_swallow_arbitrary_requests(self):
         self.assertEqual(kavir.intent(" Show system status! "), "status")
         self.assertEqual(kavir.intent("explain system status and delete files"), "chat")

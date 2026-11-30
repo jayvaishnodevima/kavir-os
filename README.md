@@ -8,7 +8,7 @@ A community Linux distribution project exploring a customizable desktop with loc
 
 - NixOS live-image configuration targeting x86_64 Linux PCs and VMs.
 - Optional Xfce desktop and local Ollama service.
-- Python assistant with local chat, exact natural-language intents, and system status.
+- Python assistant with local chat, interactive desktop launcher, natural-language intents, system status, and local AI diagnostics.
 - Declarative customization and contribution templates.
 
 This project uses the existing Linux kernel. It does not implement a new kernel or claim compatibility with every computer. ARM, Apple Silicon, GPU acceleration, voice, a graphical assistant, installation tooling, and ML training pipelines are future work. AI inference runs through separately downloaded model weights; those weights are not included.
@@ -19,6 +19,8 @@ Python 3.9+ is enough for built-in commands:
 
 ```sh
 python3 src/kavir.py status
+python3 src/kavir.py doctor
+python3 src/kavir.py welcome
 python3 src/kavir.py ask "show system status"
 python3 -m unittest discover -s tests -v
 ```
@@ -42,6 +44,10 @@ nix build .#nixosConfigurations.kavir-live.config.system.build.isoImage
 ```
 
 Commit the generated `flake.lock` to pin dependencies. Initial dependency resolution currently follows `nixos-unstable`; builds are not reproducible until the lock is committed. The ISO is under `result/iso/`. Test in a disposable VM first. This is a live environment, not an automatic disk installer. Its upstream live-session login is unsuitable as an installed system's authentication configuration.
+
+## Developing a complete OS
+
+Read the [macOS/Linux comparison](docs/COMPARISON.md), [end-to-end release gates](docs/RELEASE-GATES.md), and [operations guide](docs/OPERATIONS.md). Kavir does not yet meet those release gates. `nix/installed-example.nix` is deliberately blocked until adapted to a specific machine; it is not an installer.
 
 ## Customize
 
