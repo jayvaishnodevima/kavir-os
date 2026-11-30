@@ -20,8 +20,8 @@ in pkgs.testers.runNixOSTest (upstream // {
         machine.send_chars("/quit\n")
     with subtest("Screen reader startup smoke check"):
         machine.succeed("orca --version")
-        machine.succeed("su - alice -c 'DISPLAY=:0 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus orca --replace > /tmp/orca-test.log 2>&1 &'")
-        machine.sleep(3)
-        machine.wait_until_succeeds("pgrep -u alice -f orca")
+        status, _ = machine.execute("su - alice -c 'DISPLAY=:0 XDG_RUNTIME_DIR=/run/user/1000 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus timeout 10s orca --replace > /tmp/orca-test.log 2>&1'", timeout=30)
+        machine.succeed("cat /tmp/orca-test.log")
+        assert status == 124, "Screen reader exited before its startup observation window"
   '';
 })

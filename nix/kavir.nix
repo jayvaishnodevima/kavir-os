@@ -33,6 +33,8 @@ in {
     networking.hostName = lib.mkDefault "kavir";
     networking.networkmanager.enable = true;
     services.xserver.enable = cfg.desktop.enable;
+    services.gnome.at-spi2-core.enable = cfg.desktop.enable;
+    services.speechd.enable = cfg.desktop.enable;
     services.xserver.desktopManager.xfce.enable = cfg.desktop.enable;
     services.xserver.displayManager.lightdm.enable = cfg.desktop.enable;
     services.ollama = lib.mkIf cfg.ai.enable {
