@@ -4,9 +4,9 @@ A test definition is not a passing test result. Record CI URLs, commits, firmwar
 
 | Gate | Implemented validation | Current evidence |
 | --- | --- | --- |
-| ISO boot | Actual ISO boot under BIOS QEMU TCG, serial multi-user marker | Pending CI |
-| System recovery | VM specialisation activation, profile rollback, data persistence, reboot | Pending CI |
-| Installer | Prepared-volume UEFI installer | Implementation only; install/reboot test pending |
+| ISO boot | Actual ISO boot under BIOS QEMU TCG, serial boot-service marker | Pending CI |
+| System recovery | VM specialisation activation, profile rollback, data persistence, cold restart | PASS: [run 46383306252](https://github.com/jayvaishnodevima/kavir-os/actions/runs/46383306252/job/141727356747), commit 478fa87 |
+| Installer | Prepared-volume UEFI installer plus actual ISO installation/reboot test | Pending CI |
 | Accessibility | Orca/espeak packages; keyboard-based terminal interaction | Screen reader, focus order, scaling and contrast need human validation |
 | Hardware | Initial x86_64 software-emulated VM target | No physical hardware certified |
 

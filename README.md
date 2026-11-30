@@ -2,7 +2,7 @@
 
 A community Linux distribution project exploring a customizable desktop with local AI, machine learning inference, and natural-language interaction.
 
-**Status: source prototype. No boot-tested release or downloadable ISO yet.**
+**Status: experimental development system. Recovery VM tests pass; image boot and installation validation are in progress. No stable release or certified physical hardware yet.**
 
 ## Included
 

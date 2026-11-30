@@ -1,6 +1,6 @@
 # End-to-end release gates
 
-All gates below are currently open. Source-level unit tests alone do not satisfy them.
+See VALIDATION.md for evidence by commit. The recovery VM scenario passes; the wider release gates below remain open. Source-level unit tests alone do not satisfy them.
 
 1. **Supply chain:** commit flake.lock, review input updates, pin CI actions to reviewed SHAs, record package/model licenses, produce checksums and release provenance.
 2. **Boot:** build ISO on x86_64 Linux; boot UEFI and legacy BIOS VMs; verify desktop, launcher, terminal, network, storage and clean shutdown.

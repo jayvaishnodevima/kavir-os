@@ -2,7 +2,7 @@ name: Development ISO
 on:
   workflow_dispatch:
   push:
-    paths: ["flake.*", "nix/**", "installer/**", "tests/system.nix", "tests/boot_iso.py", ".github/workflows/iso.yml"]
+    paths: ["flake.*", "nix/**", "installer/**", "tests/system.nix", "tests/boot_iso.py", "tests/install_vm.py", ".github/workflows/iso.yml"]
 permissions:
   contents: read
 jobs:
@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: cachix/install-nix-action@v31
       - run: sudo apt-get update && sudo apt-get install -y qemu-system-x86 ovmf python3-pexpect
-      - run: nix build .#nixosConfigurations.kavir-live.config.system.build.isoImage
+      - run: nix build -L .#nixosConfigurations.kavir-live.config.system.build.isoImage
       - run: python3 tests/boot_iso.py result/iso/*.iso
       - run: python3 tests/install_vm.py result/iso/*.iso
       - run: sha256sum result/iso/*.iso > SHA256SUMS
@@ -24,6 +24,13 @@ jobs:
             result/iso/*.iso
             SHA256SUMS
             flake.lock
+            iso-boot.log
+            installer-vm.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: boot-and-installer-logs
+          path: |
             iso-boot.log
             installer-vm.log
   recovery:

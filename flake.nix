@@ -22,7 +22,8 @@
             serviceConfig.Type = "oneshot";
             script = "echo KAVIR_BOOT_OK > /dev/ttyS0";
           };
-          isoImage.isoName = "kavir-os-x86_64.iso";
+          image.baseName = lib.mkForce "kavir-os-x86_64";
+          isoImage.squashfsCompression = "zstd -Xcompression-level 6";
           services.displayManager.autoLogin = { enable = true; user = "nixos"; };
         })
       ];
