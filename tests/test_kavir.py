@@ -76,6 +76,13 @@ class AssistantTests(unittest.TestCase):
         self.assertEqual(run.call_args.args[0], ["ollama", "pull", "qwen3:0.6b"])
         self.assertEqual(run.call_args.kwargs["env"]["OLLAMA_HOST"], "http://127.0.0.1:11434")
 
+    def test_translate_uses_bundled_default_and_keeps_text_separate(self):
+        with patch.dict(kavir.os.environ, {"KAVIR_DEFAULT_MODEL": kavir.BUNDLED_MODEL}):
+            with patch.object(kavir, "ask", return_value="hola") as ask, redirect_stdout(io.StringIO()):
+                self.assertEqual(kavir.main(["translate", "Spanish", "show system status"]), 0)
+        self.assertEqual(ask.call_args.args[:2], ("show system status", kavir.BUNDLED_MODEL))
+        self.assertIn("Spanish", ask.call_args.args[2])
+
     def test_empty_model_response_is_rejected(self):
         with patch.object(kavir.urllib.request, "build_opener") as build:
             build.return_value.open.return_value.__enter__.return_value.read.return_value = b'{}'

@@ -86,7 +86,9 @@ with tempfile.TemporaryDirectory(prefix="kavir-vm-") as temporary:
     finally:
         live.close(force=True)
 
-    installed = pexpect.spawn("qemu-system-x86_64", common, encoding="utf-8",
+    offline_arguments = common.copy()
+    offline_arguments[offline_arguments.index("-nic") + 1] = "none"
+    installed = pexpect.spawn("qemu-system-x86_64", offline_arguments, encoding="utf-8",
                               codec_errors="replace", timeout=900)
     installed.logfile_read = evidence
     try:
@@ -96,25 +98,25 @@ with tempfile.TemporaryDirectory(prefix="kavir-vm-") as temporary:
         installed.sendline(PASSWORD)
         installed.expect(r"\$(?:\x1b\[[0-9;]*m)* ")
         command(installed, "kavir status")
+        command(installed, 'test "$(ls /sys/class/net)" = lo')
         command(installed, "orca --version && test -f /run/current-system/sw/share/applications/kavir-assistant.desktop")
         command(installed, "test $(hostname) = kavirtest")
         command(installed, "echo persisted > ~/kavir-install-probe && grep -q persisted ~/kavir-install-probe")
         command(installed, "for attempt in {1..30}; do systemctl is-active --quiet ollama && break; sleep 1; done; systemctl is-active --quiet ollama")
-        command(installed, "kavir model list | grep -F https://github.com/QwenLM/Qwen3")
-        command(installed, "kavir model pull qwen3:0.6b", timeout=900)
+        command(installed, "kavir model list | grep -F 'kavir-qwen3.5:0.8b (included, default)'")
         command(installed, "ollama list")
-        command(installed, "kavir --model qwen3:0.6b doctor")
-        command(installed, "set -o pipefail; kavir --model qwen3:0.6b ask 'Explain in one sentence what an operating system does.' | tee ~/kavir-ai-response.txt; test ${PIPESTATUS[0]} -eq 0 && test -s ~/kavir-ai-response.txt", timeout=180)
+        command(installed, "kavir doctor")
+        command(installed, "kavir ask 'Explain in one sentence what an operating system does.' > ~/kavir-ai-response.txt && test -s ~/kavir-ai-response.txt && cat ~/kavir-ai-response.txt", timeout=180)
+        command(installed, "kavir summarize 'Kavir runs offline. It keeps the model on the device, so it works without an internet connection.' > ~/kavir-summary.txt && grep -qi Kavir ~/kavir-summary.txt && cat ~/kavir-summary.txt", timeout=180)
+        command(installed, "kavir translate Spanish 'Hello, world!' > ~/kavir-translation.txt && grep -qi hola ~/kavir-translation.txt && cat ~/kavir-translation.txt", timeout=180)
         installed.sendline("sudo poweroff")
         installed.expect(r"[Pp]assword.*:")
         installed.sendline(PASSWORD)
         installed.expect(pexpect.EOF, timeout=120)
-        print("PASS: installation, password login, local model download and real inference", flush=True)
+        print("PASS: first installed boot without NIC, bundled model, chat, summarization and translation", flush=True)
     finally:
         installed.close(force=True)
 
-    offline_arguments = common.copy()
-    offline_arguments[offline_arguments.index("-nic") + 1] = "none"
     offline = pexpect.spawn("qemu-system-x86_64", offline_arguments, encoding="utf-8",
                             codec_errors="replace", timeout=900)
     offline.logfile_read = evidence
@@ -126,8 +128,8 @@ with tempfile.TemporaryDirectory(prefix="kavir-vm-") as temporary:
         offline.expect(r"\$(?:\x1b\[[0-9;]*m)* ")
         command(offline, "test \"$(ls /sys/class/net)\" = lo")
         command(offline, "grep -q persisted ~/kavir-install-probe && test -s ~/kavir-ai-response.txt")
-        command(offline, "for attempt in {1..30}; do kavir --model qwen3:0.6b doctor && break; sleep 1; done; kavir --model qwen3:0.6b doctor")
-        command(offline, "set -o pipefail; kavir --model qwen3:0.6b ask 'Explain Linux in one short sentence.' | tee ~/kavir-ai-offline.txt; test ${PIPESTATUS[0]} -eq 0 && test -s ~/kavir-ai-offline.txt", timeout=180)
+        command(offline, "for attempt in {1..30}; do kavir doctor && break; sleep 1; done; kavir doctor")
+        command(offline, "kavir ask 'Explain Linux in one short sentence.' > ~/kavir-ai-offline.txt && test -s ~/kavir-ai-offline.txt && cat ~/kavir-ai-offline.txt", timeout=180)
         print("PASS: installed cold boot without NIC, user-data persistence, model persistence and offline local AI", flush=True)
     finally:
         offline.close(force=True)

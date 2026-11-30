@@ -24,12 +24,14 @@ mkdir -p /mnt/etc/nixos/kavir/{nix,src,installer} /mnt/etc/kavir
 mkpasswd -m yescrypt > /mnt/etc/kavir/user-password-hash
 [[ -s /mnt/etc/kavir/user-password-hash ]] || exit 1
 cp @module@ /mnt/etc/nixos/kavir/nix/kavir.nix
+cp @manifest@ /mnt/etc/nixos/kavir/nix/qwen35-manifest.json
 cp @assistant@ /mnt/etc/nixos/kavir/src/kavir.py
 cp @installer@ /mnt/etc/nixos/kavir/installer/install.sh
 nixos-generate-config --root /mnt
 cat > /mnt/etc/nixos/configuration.nix <<EOF
 { ... }: {
   imports = [ ./hardware-configuration.nix ./kavir/nix/kavir.nix ];
+  kavir.ai.bundleModel = @bundleModel@;
   networking.hostName = "$host";
   boot.kernelParams = [ "console=tty0" "console=ttyS0,115200" ];
   boot.loader.systemd-boot.enable = true;

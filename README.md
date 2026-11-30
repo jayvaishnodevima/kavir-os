@@ -19,7 +19,7 @@ This x86_64 development image does not implement Secure Boot signing. Read the [
 - Python assistant with local chat, interactive desktop launcher, natural-language intents, system status, and local AI diagnostics.
 - Declarative customization and contribution templates.
 
-This project uses the existing Linux kernel. It does not implement a new kernel or claim compatibility with every computer. ARM, Apple Silicon, GPU acceleration, voice, a graphical assistant, a graphical partitioning installer, and ML training pipelines are future work. AI inference runs through separately downloaded model weights; those weights are not included.
+This project uses the existing Linux kernel. It does not implement a new kernel or claim compatibility with every computer. ARM, Apple Silicon, GPU acceleration, voice, a graphical assistant, a graphical partitioning installer, and ML training pipelines are future work. Kavir bundles one small model for offline inference and can also use separately downloaded weights.
 
 ## Try the assistant on an existing computer
 
@@ -33,7 +33,18 @@ python3 src/kavir.py ask "show system status"
 python3 -m unittest discover -s tests -v
 ```
 
-Kavir includes Ollama. If you run the assistant on another OS, install Ollama from https://ollama.com and start its local service first. On Kavir, list and download a recommended model with:
+Kavir bundles Qwen3.5 0.8B for local use. Open **Kavir Assistant** from the desktop menu or run:
+
+```sh
+kavir doctor
+kavir ask "Explain Linux file permissions"
+kavir summarize "Kavir stores the model locally so it can answer offline."
+kavir translate Spanish "Hello, world!"
+```
+
+The built-in model is `kavir-qwen3.5:0.8b`. Its approximately 1 GB of pinned Ollama files, including the model license, ship in the system image. See the [Qwen GitHub release notes](https://github.com/QwenLM/Qwen3.8#news) and [model card](https://huggingface.co/Qwen/Qwen3.5-0.8B).
+
+To try another model:
 
 ```sh
 kavir model list
@@ -42,9 +53,9 @@ kavir --model qwen3:0.6b doctor
 kavir --model qwen3:0.6b ask "Explain Linux file permissions"
 ```
 
-Qwen3 0.6B is an optional model from the [Qwen3 GitHub project](https://github.com/QwenLM/Qwen3). Ollama downloads the [Apache 2.0 weights](https://ollama.com/library/qwen3:0.6b), about 523 MB. Kavir keeps Qwen2.5 0.5B as the default. Run `kavir model pull qwen2.5:0.5b` to install that model. For other Ollama models, use `ollama pull NAME` and select the model with `--model NAME`.
+Qwen3 0.6B and Qwen2.5 0.5B remain available as optional downloads. For other Ollama models, use `ollama pull NAME` and select the model with `--model NAME`. Image builders can set `kavir.ai.bundleModel = false` to omit the bundled weights.
 
-When running from the source checkout, replace `kavir` with `python3 src/kavir.py`. Chat uses the local loopback endpoint, bypasses HTTP proxies, and never executes model output. After it downloads, a local model can answer offline.
+When running from the source checkout, install and start Ollama first, then replace `kavir` with `python3 src/kavir.py` and select a downloaded model. Chat uses the local loopback endpoint, bypasses HTTP proxies, and never executes model output.
 
 ## Build the live ISO
 
@@ -59,7 +70,7 @@ nix build .#nixosConfigurations.kavir-live.config.system.build.isoImage
 
 ## Installed AI and offline restart test
 
-The [expanded VM run](https://github.com/jayvaishnodevima/kavir-os/actions/runs/46388361562) passes real local inference after downloading `qwen2.5:0.5b`, then cold-boots the installed disk with its network adapter removed and verifies user data, model persistence and a second AI response. Model weights remain separate from the ISO. See [VM testing](docs/VM-TESTING.md) for the environment and limits.
+The [earlier expanded VM run](https://github.com/jayvaishnodevima/kavir-os/actions/runs/46388361562) passes real local inference after downloading `qwen2.5:0.5b`, then cold-boots the installed disk with its network adapter removed and verifies user data, model persistence and a second AI response. That image used separately downloaded weights. See [VM testing](docs/VM-TESTING.md) for the environment and limits.
 
 ## Development validation
 
