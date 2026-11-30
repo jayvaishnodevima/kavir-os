@@ -12,9 +12,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: cachix/install-nix-action@v31
-      - run: sudo apt-get update && sudo apt-get install -y qemu-system-x86
+      - run: sudo apt-get update && sudo apt-get install -y qemu-system-x86 ovmf python3-pexpect
       - run: nix build .#nixosConfigurations.kavir-live.config.system.build.isoImage
       - run: python3 tests/boot_iso.py result/iso/*.iso
+      - run: python3 tests/install_vm.py result/iso/*.iso
       - run: sha256sum result/iso/*.iso > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
@@ -24,6 +25,7 @@ jobs:
             SHA256SUMS
             flake.lock
             iso-boot.log
+            installer-vm.log
   recovery:
     runs-on: ubuntu-latest
     timeout-minutes: 90

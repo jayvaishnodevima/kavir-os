@@ -4,7 +4,10 @@ set -euo pipefail
 root=${1:-/mnt}
 [[ $EUID -eq 0 ]] || { echo "Run as root in the Kavir live environment" >&2; exit 1; }
 [[ "$root" == /mnt ]] || { echo "Only /mnt is supported" >&2; exit 1; }
-mountpoint -q /mnt && mountpoint -q /mnt/boot || { echo "Mount the target root at /mnt and EFI partition at /mnt/boot first" >&2; exit 1; }
+if ! mountpoint -q /mnt || ! mountpoint -q /mnt/boot; then
+  echo "Mount the target root at /mnt and EFI partition at /mnt/boot first" >&2
+  exit 1
+fi
 [[ -d /sys/firmware/efi ]] || { echo "Boot the live medium in UEFI mode" >&2; exit 1; }
 [[ ! -e /mnt/etc/nixos/configuration.nix ]] || { echo "Existing installation found; refusing to overwrite" >&2; exit 1; }
 lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINTS
@@ -28,6 +31,7 @@ cat > /mnt/etc/nixos/configuration.nix <<EOF
 { ... }: {
   imports = [ ./hardware-configuration.nix ./kavir/nix/kavir.nix ];
   networking.hostName = "$host";
+  boot.kernelParams = [ "console=tty0" "console=ttyS0,115200" ];
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.systemd-boot.configurationLimit = 10;

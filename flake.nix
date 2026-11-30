@@ -14,6 +14,7 @@
           services.openssh.enable = lib.mkForce false;
           security.sudo.wheelNeedsPassword = lib.mkForce false;
           kavir.installer.enable = true;
+          environment.systemPackages = [ pkgs.parted pkgs.dosfstools pkgs.e2fsprogs pkgs.curl ];
           boot.kernelParams = [ "console=ttyS0,115200" ];
           systemd.services.kavir-boot-evidence = {
             wantedBy = [ "multi-user.target" ];

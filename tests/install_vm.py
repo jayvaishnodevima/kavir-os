@@ -1,0 +1,85 @@
+"""Install onto a disposable QEMU disk, then boot it and verify user login.
+
+All partitioning commands execute inside the guest through its serial console.
+The password below is a public fixture used only on the disposable test disk.
+"""
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+
+import pexpect
+
+PASSWORD = "Kavir-Disposable-Test-Only-2026"
+iso = pathlib.Path(sys.argv[1]).resolve()
+log = open("installer-vm.log", "w")
+
+
+def command(child, text, timeout=120):
+    child.sendline(text + "; printf '\\nKAVIR_RESULT:%s\\n' \"$?\"")
+    child.expect(r"\r?\nKAVIR_RESULT:([0-9]+)\r?\n", timeout=timeout)
+    if child.match.group(1) != "0":
+        raise RuntimeError("Guest command failed: " + text)
+
+
+with tempfile.TemporaryDirectory(prefix="kavir-vm-") as temporary:
+    folder = pathlib.Path(temporary)
+    disk = folder / "target.qcow2"
+    variables = folder / "OVMF_VARS.fd"
+    shutil.copyfile("/usr/share/OVMF/OVMF_VARS_4M.fd", variables)
+    subprocess.run(["qemu-img", "create", "-f", "qcow2", str(disk), "32G"], check=True)
+    common = ["-m", "4096", "-smp", "2", "-accel", "tcg", "-display", "none",
+              "-serial", "stdio", "-monitor", "none", "-no-reboot",
+              "-drive", "if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd",
+              "-drive", "if=pflash,format=raw,file=" + str(variables),
+              "-drive", "if=virtio,format=qcow2,file=" + str(disk),
+              "-nic", "user,model=virtio-net-pci"]
+    live = pexpect.spawn("qemu-system-x86_64", common + ["-cdrom", str(iso), "-boot", "d"],
+                         encoding="utf-8", codec_errors="replace", timeout=900)
+    live.logfile_read = log
+    try:
+        live.expect("KAVIR_BOOT_OK")
+        live.sendline("")
+        live.expect(r"\$ ")
+        live.sendline("sudo -i")
+        live.expect(r"# ")
+        command(live, "true")
+        command(live, "parted -s /dev/vda mklabel gpt mkpart ESP fat32 1MiB 513MiB set 1 esp on mkpart primary ext4 513MiB 100%")
+        command(live, "udevadm settle && mkfs.vfat -F 32 /dev/vda1 && mkfs.ext4 -F /dev/vda2")
+        command(live, "mount /dev/vda2 /mnt && mkdir -p /mnt/boot && mount /dev/vda1 /mnt/boot")
+        live.sendline("kavir-install; printf '\\nINSTALL_RESULT:%s\\n' \"$?\"")
+        live.expect("New username")
+        live.sendline("kavirtest")
+        live.expect("Hostname")
+        live.sendline("kavirtest")
+        live.expect("Type INSTALL KAVIR")
+        live.sendline("INSTALL KAVIR")
+        live.expect("Password:")
+        live.sendline(PASSWORD)
+        live.expect(r"\r?\nINSTALL_RESULT:([0-9]+)\r?\n", timeout=5400)
+        if live.match.group(1) != "0":
+            raise RuntimeError("Installer failed; inspect installer-vm.log")
+        command(live, "test -f /mnt/etc/nixos/kavir/nix/kavir.nix && test -f /mnt/boot/loader/loader.conf")
+        command(live, "umount -R /mnt && sync")
+        live.sendline("poweroff")
+        live.expect(pexpect.EOF, timeout=120)
+    finally:
+        live.close(force=True)
+
+    installed = pexpect.spawn("qemu-system-x86_64", common, encoding="utf-8",
+                              codec_errors="replace", timeout=900)
+    installed.logfile_read = log
+    try:
+        installed.expect("login:")
+        installed.sendline("kavirtest")
+        installed.expect("Password:")
+        installed.sendline(PASSWORD)
+        installed.expect(r"\$ ")
+        command(installed, "kavir status")
+        command(installed, "test $(hostname) = kavirtest")
+        command(installed, "echo persisted > ~/kavir-install-probe && grep -q persisted ~/kavir-install-probe")
+        print("PASS: UEFI live boot, actual installer, installed-system boot and user login")
+    finally:
+        installed.close(force=True)
+        log.close()
