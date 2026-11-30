@@ -68,7 +68,10 @@ in {
       manifestDir="$OLLAMA_MODELS/manifests/registry.ollama.ai/library/kavir-qwen3.5"
       mkdir -p "$OLLAMA_MODELS/blobs" "$manifestDir"
       ${lib.concatMapStringsSep "\n" linkBlob modelBlobs}
-      ln -sfnT ${modelManifest} "$manifestDir/0.8b"
+      # Ollama accepts regular manifest files and restricts manifest symlink targets.
+      manifestTemp=$(mktemp "$manifestDir/.manifest.XXXXXX")
+      install -m 0600 ${modelManifest} "$manifestTemp"
+      mv -fT "$manifestTemp" "$manifestDir/0.8b"
     '';
     kavir.ai.enable = lib.mkDefault true;
     environment.systemPackages = [ assistant launcher pkgs.git pkgs.nano ] ++ cfg.extraPackages ++ lib.optionals cfg.installer.enable [ installer ]
