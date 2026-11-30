@@ -2,7 +2,7 @@ name: Development ISO
 on:
   workflow_dispatch:
   push:
-    paths: ["flake.*", "nix/**", "installer/**", "tests/system.nix", "tests/boot_iso.py", "tests/install_vm.py", ".github/workflows/iso.yml"]
+    paths: ["flake.*", "nix/**", "installer/**", "src/**", "tests/system.nix", "tests/boot_iso.py", "tests/install_vm.py", ".github/workflows/iso.yml"]
 permissions:
   contents: read
 jobs:

@@ -33,14 +33,18 @@ python3 src/kavir.py ask "show system status"
 python3 -m unittest discover -s tests -v
 ```
 
-For AI chat, install Ollama from https://ollama.com, start its local service, review the chosen model's license, then download a model:
+Kavir includes Ollama. If you run the assistant on another OS, install Ollama from https://ollama.com and start its local service first. On Kavir, list and download a recommended model with:
 
 ```sh
-ollama pull qwen2.5:0.5b
-python3 src/kavir.py ask "Explain Linux file permissions"
+kavir model list
+kavir model pull qwen3:0.6b
+kavir --model qwen3:0.6b doctor
+kavir --model qwen3:0.6b ask "Explain Linux file permissions"
 ```
 
-Choose another downloaded model with `--model NAME` before `ask`. Model download requires internet and disk space. Chat uses only the local loopback endpoint, bypasses HTTP proxies, and does not execute generated commands, send system status automatically, or persist chat history.
+Qwen3 0.6B is an optional model from the [Qwen3 GitHub project](https://github.com/QwenLM/Qwen3). Ollama downloads the [Apache 2.0 weights](https://ollama.com/library/qwen3:0.6b), about 523 MB. Kavir keeps Qwen2.5 0.5B as the default. Run `kavir model pull qwen2.5:0.5b` to install that model. For other Ollama models, use `ollama pull NAME` and select the model with `--model NAME`.
+
+When running from the source checkout, replace `kavir` with `python3 src/kavir.py`. Chat uses the local loopback endpoint, bypasses HTTP proxies, and never executes model output. After it downloads, a local model can answer offline.
 
 ## Build the live ISO
 

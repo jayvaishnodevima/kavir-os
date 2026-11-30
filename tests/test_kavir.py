@@ -61,6 +61,21 @@ class AssistantTests(unittest.TestCase):
             self.assertEqual(json.loads(request.data)["model"], "test-model")
             proxy.assert_called_once_with({})
 
+    def test_qwen3_requests_a_direct_answer(self):
+        with patch.object(kavir.urllib.request, "build_opener") as build:
+            response = build.return_value.open.return_value.__enter__.return_value
+            response.read.return_value = b'{"message":{"content":"hello","thinking":"trace"}}'
+            self.assertEqual(kavir.ask("hi", "qwen3:0.6b"), "hello")
+            request = build.return_value.open.call_args.args[0]
+            self.assertIs(json.loads(request.data)["think"], False)
+
+    def test_model_pull_targets_local_ollama(self):
+        with patch.object(kavir.subprocess, "run") as run:
+            run.return_value.returncode = 0
+            self.assertEqual(kavir.main(["model", "pull", "qwen3:0.6b"]), 0)
+        self.assertEqual(run.call_args.args[0], ["ollama", "pull", "qwen3:0.6b"])
+        self.assertEqual(run.call_args.kwargs["env"]["OLLAMA_HOST"], "http://127.0.0.1:11434")
+
     def test_empty_model_response_is_rejected(self):
         with patch.object(kavir.urllib.request, "build_opener") as build:
             build.return_value.open.return_value.__enter__.return_value.read.return_value = b'{}'
