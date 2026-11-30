@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+result
+result-*
+.env
+.env.*
+*.iso
+.DS_Store

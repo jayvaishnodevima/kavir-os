@@ -1,0 +1,14 @@
+{
+  description = "Kavir OS — customizable Linux with local AI";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  outputs = { self, nixpkgs }: {
+    nixosConfigurations.kavir-live = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      modules = [
+        (nixpkgs + "/nixos/modules/installer/cd-dvd/installation-cd-graphical-base.nix")
+        ./nix/kavir.nix
+        { isoImage.isoName = "kavir-os-x86_64.iso"; }
+      ];
+    };
+  };
+}

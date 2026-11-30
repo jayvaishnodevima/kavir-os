@@ -1,2 +1,52 @@
-# kavir-os
-Kavir OS: a customizable Linux desktop with local AI and natural-language assistance. Community source prototype.
+# Kavir OS
+
+A community Linux distribution project exploring a customizable desktop with local AI, machine learning inference, and natural-language interaction.
+
+**Status: source prototype. No boot-tested release or downloadable ISO yet.**
+
+## Included
+
+- NixOS live-image configuration targeting x86_64 Linux PCs and VMs.
+- Optional Xfce desktop and local Ollama service.
+- Python assistant with local chat, exact natural-language intents, and system status.
+- Declarative customization and contribution templates.
+
+This project uses the existing Linux kernel. It does not implement a new kernel or claim compatibility with every computer. ARM, Apple Silicon, GPU acceleration, voice, a graphical assistant, installation tooling, and ML training pipelines are future work. AI inference runs through separately downloaded model weights; those weights are not included.
+
+## Try the assistant on an existing computer
+
+Python 3.9+ is enough for built-in commands:
+
+```sh
+python3 src/kavir.py status
+python3 src/kavir.py ask "show system status"
+python3 -m unittest discover -s tests -v
+```
+
+For AI chat, install Ollama from https://ollama.com, start its local service, review the chosen model's license, then download a model:
+
+```sh
+ollama pull qwen2.5:0.5b
+python3 src/kavir.py ask "Explain Linux file permissions"
+```
+
+Choose another downloaded model with `--model NAME` before `ask`. Model download requires internet and disk space. Chat uses only the local loopback endpoint, bypasses HTTP proxies, and does not execute generated commands, send system status automatically, or persist chat history.
+
+## Build the live ISO
+
+Use an x86_64 Linux builder with Nix and flakes enabled. The checked-in configuration is unvalidated until this build and a VM boot pass:
+
+```sh
+nix flake lock
+nix build .#nixosConfigurations.kavir-live.config.system.build.isoImage
+```
+
+Commit the generated `flake.lock` to pin dependencies. Initial dependency resolution currently follows `nixos-unstable`; builds are not reproducible until the lock is committed. The ISO is under `result/iso/`. Test in a disposable VM first. This is a live environment, not an automatic disk installer. Its upstream live-session login is unsuitable as an installed system's authentication configuration.
+
+## Customize
+
+See [customization](docs/CUSTOMIZATION.md), [architecture](docs/ARCHITECTURE.md), and [roadmap](docs/ROADMAP.md). Contributions are welcome: start with [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+Kavir's original code is MIT licensed. Linux, NixOS packages, and AI model weights retain their own licenses. Distributing images requires preserving their notices and applicable source obligations.
