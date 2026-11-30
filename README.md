@@ -43,7 +43,7 @@ nix flake lock
 nix build .#nixosConfigurations.kavir-live.config.system.build.isoImage
 ```
 
-Commit the generated `flake.lock` to pin dependencies. Initial dependency resolution currently follows `nixos-unstable`; builds are not reproducible until the lock is committed. The ISO is under `result/iso/`. Test in a disposable VM first. This is a live environment, not an automatic disk installer. Its upstream live-session login is unsuitable as an installed system's authentication configuration.
+`flake.lock` pins the Nixpkgs revision and content hash resolved by Linux CI. Review and commit lock updates deliberately. The ISO is under `result/iso/`. Test in a disposable VM first. This is a live environment, not an automatic disk installer. Its upstream live-session login is unsuitable as an installed system's authentication configuration.
 
 ## Developing a complete OS
 

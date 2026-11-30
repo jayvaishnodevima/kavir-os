@@ -10,7 +10,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: cachix/install-nix-action@v31
-      - run: nix flake lock
       - run: nix build .#nixosConfigurations.kavir-live.config.system.build.isoImage
       - run: sha256sum result/iso/*.iso > SHA256SUMS
       - uses: actions/upload-artifact@v4
