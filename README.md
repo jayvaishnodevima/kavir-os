@@ -6,7 +6,7 @@ A community Linux distribution project exploring a customizable desktop with loc
 
 ## Download the tested development image
 
-[Download the development ISO artifact](https://github.com/jayvaishnodevima/kavir-os/actions/runs/46388361562/artifacts/15362930118) (GitHub sign-in may be required; ZIP about 2.55 GB). It contains `kavir-os-x86_64.iso`, `SHA256SUMS`, the dependency lock, and test logs. Extract it before using the ISO. This is a development build from commit `f378796`, not a stable release. GitHub artifacts expire; this artifact's expiry is 2027-02-28.
+[Download the development ISO artifact](https://github.com/jayvaishnodevima/kavir-os/actions/runs/46528901811/artifacts/15430004461) (ZIP about 3.48 GB. GitHub sign-in may be required). It contains `kavir-os-x86_64.iso`, `SHA256SUMS`, the dependency lock, and test logs. Extract it before using the ISO. This development build comes from commit `ecba24b` and expires on 2027-02-28.
 
 This x86_64 development image does not implement Secure Boot signing. Read the [USB test guide](docs/USB-TEST.md) before testing on a Windows PC. Do not install onto your Windows disk for a first hardware test.
 
@@ -70,7 +70,7 @@ nix build .#nixosConfigurations.kavir-live.config.system.build.isoImage
 
 ## Installed AI and offline restart test
 
-The [earlier expanded VM run](https://github.com/jayvaishnodevima/kavir-os/actions/runs/46388361562) passes real local inference after downloading `qwen2.5:0.5b`, then cold-boots the installed disk with its network adapter removed and verifies user data, model persistence and a second AI response. That image used separately downloaded weights. See [VM testing](docs/VM-TESTING.md) for the environment and limits.
+The installed system ran Qwen3.5 chat, summarization, and Spanish translation on its first boot without a network adapter. The test confirmed saved user data and a new chat response after a second offline boot. [GitHub VM run](https://github.com/jayvaishnodevima/kavir-os/actions/runs/46528901811) · [VM testing](docs/VM-TESTING.md).
 
 ## Development validation
 
