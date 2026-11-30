@@ -3,6 +3,7 @@
 All partitioning commands execute inside the guest through its serial console.
 The password below is a public fixture used only on the disposable test disk.
 """
+import os
 import pathlib
 import shutil
 import subprocess
@@ -14,6 +15,23 @@ import pexpect
 PASSWORD = "Kavir-Disposable-Test-Only-2026"
 iso = pathlib.Path(sys.argv[1]).resolve()
 log = open("installer-vm.log", "w")
+
+
+class EvidenceLog:
+    def write(self, text):
+        log.write(text)
+        log.flush()
+        sys.stdout.write(text)
+        sys.stdout.flush()
+
+    def flush(self):
+        log.flush()
+        sys.stdout.flush()
+
+
+evidence = EvidenceLog()
+accelerator = "kvm" if os.access("/dev/kvm", os.R_OK | os.W_OK) else "tcg"
+print("Installer VM accelerator:", accelerator, flush=True)
 
 
 def command(child, text, timeout=120):
@@ -29,7 +47,7 @@ with tempfile.TemporaryDirectory(prefix="kavir-vm-") as temporary:
     variables = folder / "OVMF_VARS.fd"
     shutil.copyfile("/usr/share/OVMF/OVMF_VARS_4M.fd", variables)
     subprocess.run(["qemu-img", "create", "-f", "qcow2", str(disk), "32G"], check=True)
-    common = ["-m", "4096", "-smp", "2", "-accel", "tcg", "-display", "none",
+    common = ["-m", "4096", "-smp", "2", "-accel", accelerator, "-display", "none",
               "-serial", "stdio", "-monitor", "none", "-no-reboot",
               "-drive", "if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd",
               "-drive", "if=pflash,format=raw,file=" + str(variables),
@@ -37,13 +55,13 @@ with tempfile.TemporaryDirectory(prefix="kavir-vm-") as temporary:
               "-nic", "user,model=virtio-net-pci"]
     live = pexpect.spawn("qemu-system-x86_64", common + ["-cdrom", str(iso), "-boot", "d"],
                          encoding="utf-8", codec_errors="replace", timeout=900)
-    live.logfile_read = log
+    live.logfile_read = evidence
     try:
         live.expect("KAVIR_BOOT_OK")
         live.sendline("")
-        live.expect(r"\$ ")
+        live.expect(r"\$(?:\x1b\[[0-9;]*m)* ")
         live.sendline("sudo -i")
-        live.expect(r"# ")
+        live.expect(r"#(?:\x1b\[[0-9;]*m)* ")
         command(live, "true")
         command(live, "parted -s /dev/vda mklabel gpt mkpart ESP fat32 1MiB 513MiB set 1 esp on mkpart primary ext4 513MiB 100%")
         command(live, "udevadm settle && mkfs.vfat -F 32 /dev/vda1 && mkfs.ext4 -F /dev/vda2")
@@ -69,14 +87,15 @@ with tempfile.TemporaryDirectory(prefix="kavir-vm-") as temporary:
 
     installed = pexpect.spawn("qemu-system-x86_64", common, encoding="utf-8",
                               codec_errors="replace", timeout=900)
-    installed.logfile_read = log
+    installed.logfile_read = evidence
     try:
         installed.expect("login:")
         installed.sendline("kavirtest")
         installed.expect("Password:")
         installed.sendline(PASSWORD)
-        installed.expect(r"\$ ")
+        installed.expect(r"\$(?:\x1b\[[0-9;]*m)* ")
         command(installed, "kavir status")
+        command(installed, "orca --version && test -f /run/current-system/sw/share/applications/kavir-assistant.desktop")
         command(installed, "test $(hostname) = kavirtest")
         command(installed, "echo persisted > ~/kavir-install-probe && grep -q persisted ~/kavir-install-probe")
         print("PASS: UEFI live boot, actual installer, installed-system boot and user login")
