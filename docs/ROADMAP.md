@@ -4,7 +4,8 @@
 - [x] Pin flake.lock; pass Nix evaluation and build the development ISO on Linux.
 - [x] Boot actual ISO in BIOS and UEFI QEMU/KVM.
 - [x] Pass automated desktop, keyboard, lock/unlock and Orca startup scenarios.
-- [ ] Complete human accessibility, physical network-device and local model-inference validation.
+- [x] Pass real local model inference and offline inference after installed-system cold restart.
+- [ ] Complete human accessibility, physical network-device and model accuracy/performance validation.
 - [ ] Publish checksummed development ISO with package license/source notices.
 - [ ] Build graphical assistant, accessibility, localization, and persistent preferences.
 - [ ] Design user-authorized actions with sandboxing and security review.

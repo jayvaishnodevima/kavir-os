@@ -6,7 +6,7 @@ A community Linux distribution project exploring a customizable desktop with loc
 
 ## Download the tested development image
 
-[Download the development ISO artifact](https://github.com/jayvaishnodevima/kavir-os/actions/runs/46386954307/artifacts/15361656913) (GitHub sign-in may be required; ZIP about 2.55 GB). It contains `kavir-os-x86_64.iso`, `SHA256SUMS`, the dependency lock, and test logs. Extract it before using the ISO. This is a development build from commit `c33224e`, not a stable release. GitHub artifacts expire; this artifact's expiry is 2027-02-28.
+[Download the development ISO artifact](https://github.com/jayvaishnodevima/kavir-os/actions/runs/46388361562/artifacts/15362930118) (GitHub sign-in may be required; ZIP about 2.55 GB). It contains `kavir-os-x86_64.iso`, `SHA256SUMS`, the dependency lock, and test logs. Extract it before using the ISO. This is a development build from commit `f378796`, not a stable release. GitHub artifacts expire; this artifact's expiry is 2027-02-28.
 
 This x86_64 development image does not implement Secure Boot signing. Read the [USB test guide](docs/USB-TEST.md) before testing on a Windows PC. Do not install onto your Windows disk for a first hardware test.
 
@@ -52,6 +52,10 @@ nix build .#nixosConfigurations.kavir-live.config.system.build.isoImage
 ```
 
 `flake.lock` pins the Nixpkgs revision and content hash resolved by Linux CI. Review and commit lock updates deliberately. The ISO is under `result/iso/`. Test in a disposable VM first. This is a live environment with an explicit prepared-volume installer; it does not automatically partition disks. Its upstream live-session login is unsuitable as an installed system's authentication configuration.
+
+## Installed AI and offline restart test
+
+The [expanded VM run](https://github.com/jayvaishnodevima/kavir-os/actions/runs/46388361562) passes real local inference after downloading `qwen2.5:0.5b`, then cold-boots the installed disk with its network adapter removed and verifies user data, model persistence and a second AI response. Model weights remain separate from the ISO. See [VM testing](docs/VM-TESTING.md) for the environment and limits.
 
 ## Development validation
 

@@ -8,6 +8,7 @@ A test definition is not a passing test result. Record CI URLs, commits, firmwar
 | System recovery | VM specialisation activation, profile rollback, data persistence, cold restart | PASS: [run 46386954307](https://github.com/jayvaishnodevima/kavir-os/actions/runs/46386954307/job/141739579827), commit c33224e |
 | Installer | Actual prepared-volume install to 32 GB disposable UEFI virtual disk, boot without ISO, password login, Kavir command and Orca version | PASS: [run 46386954307](https://github.com/jayvaishnodevima/kavir-os/actions/runs/46386954307), commit c33224e |
 | Desktop/accessibility smoke coverage | Xfce login, terminal, file manager, lock/unlock, Kavir keyboard input with OCR, and Orca startup for 10 seconds | PASS: [desktop run 46386954373](https://github.com/jayvaishnodevima/kavir-os/actions/runs/46386954373), commit c33224e. Spoken output, focus order, scaling and contrast still need human validation |
+| Installed restart and real AI | Model download, nonempty local response, saved user file and model after cold boot with only loopback networking, second local response offline | PASS: [run 46388361562](https://github.com/jayvaishnodevima/kavir-os/actions/runs/46388361562), commit f378796 |
 | Hardware | QEMU/KVM x86_64, BIOS and OVMF UEFI, virtio disk/network | Virtual targets pass the listed scenarios; no physical hardware certified. See HARDWARE.md |
 
 ## Accessibility protocol
