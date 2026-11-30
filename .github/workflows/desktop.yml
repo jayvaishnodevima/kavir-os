@@ -1,0 +1,27 @@
+name: Desktop validation
+on:
+  workflow_dispatch:
+  push:
+    paths: ["nix/**", "src/**", "tests/desktop.nix", ".github/workflows/desktop.yml"]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - name: Test desktop, keyboard, screen lock and reader startup
+        run: |
+          set -o pipefail
+          nix build -L --impure --expr 'let f = builtins.getFlake (toString ./.); pkgs = import f.inputs.nixpkgs { system = "x86_64-linux"; }; in import ./tests/desktop.nix { inherit pkgs; }' 2>&1 | tee desktop-vm.log
+          cp -rL result desktop-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-validation-evidence
+          path: |
+            desktop-vm.log
+            desktop-evidence/
+          include-hidden-files: true
