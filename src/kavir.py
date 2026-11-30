@@ -40,7 +40,8 @@ def intent(text):
 def ask(prompt, model, instruction=None):
     system_prompt = "You are Kavir, a Linux desktop assistant. Explain clearly. You cannot execute commands or access files. Never claim you performed an action. Model answers may be inaccurate."
     if instruction:
-        system_prompt += " " + instruction
+        system_prompt = "Transform the supplied text. Return only the requested output, without a greeting, introduction, or follow-up."
+        prompt = f"{instruction}\n\nText:\n{prompt}"
     payload = {"model": model, "stream": False, "messages": [
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": prompt}]}
@@ -48,6 +49,8 @@ def ask(prompt, model, instruction=None):
         payload["think"] = False
     if model == BUNDLED_MODEL:
         payload["options"] = {"num_ctx": 4096, "num_predict": 384}
+    if instruction:
+        payload.setdefault("options", {})["temperature"] = 0
     req = urllib.request.Request(ENDPOINT, data=json.dumps(payload).encode(),
                                  headers={"Content-Type": "application/json"})
     # Do not send local prompts through an environment-configured HTTP proxy.

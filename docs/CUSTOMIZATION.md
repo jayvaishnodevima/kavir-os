@@ -1,6 +1,8 @@
 # Customization
 
-The NixOS module exposes `kavir.ai.enable`, `kavir.desktop.enable`, and `kavir.extraPackages`.
+The NixOS module exposes `kavir.ai.enable`, `kavir.ai.bundleModel`, `kavir.desktop.enable`, and `kavir.extraPackages`.
+
+Set `kavir.ai.bundleModel = false` to build a smaller image while keeping Ollama available for optional model downloads. When the bundle is enabled, `kavir` defaults to `kavir-qwen3.5:0.8b`. Select a different model with `kavir --model NAME ask "question"`.
 Add a module to the `modules` list in `flake.nix`, for example:
 
 ```nix

@@ -108,7 +108,7 @@ with tempfile.TemporaryDirectory(prefix="kavir-vm-") as temporary:
         command(installed, "kavir doctor")
         command(installed, "kavir ask 'Explain in one sentence what an operating system does.' > ~/kavir-ai-response.txt && test -s ~/kavir-ai-response.txt && cat ~/kavir-ai-response.txt", timeout=180)
         command(installed, "kavir summarize 'Kavir runs offline. It keeps the model on the device, so it works without an internet connection.' > ~/kavir-summary.txt && grep -qi Kavir ~/kavir-summary.txt && cat ~/kavir-summary.txt", timeout=180)
-        command(installed, "kavir translate Spanish 'Hello, world!' > ~/kavir-translation.txt && grep -qi hola ~/kavir-translation.txt && cat ~/kavir-translation.txt", timeout=180)
+        command(installed, "kavir translate Spanish 'Hello, world!' > ~/kavir-translation.txt && cat ~/kavir-translation.txt && test \"$(wc -l < ~/kavir-translation.txt)\" -eq 1 && grep -Eix '¡?hola,? mundo[!.]?' ~/kavir-translation.txt", timeout=180)
         installed.sendline("sudo poweroff")
         installed.expect(r"[Pp]assword.*:")
         installed.sendline(PASSWORD)
